@@ -15,9 +15,14 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 # Configurations
 CPYTHON_STANDALONE_VERSION = os.environ.get("CPYTHON_STANDALONE_VERSION", "latest")
 if CPYTHON_STANDALONE_VERSION and CPYTHON_STANDALONE_VERSION.lower() != "latest":
-    METADATA_URL = f"https://raw.githubusercontent.com/astral-sh/uv/refs/tags/{CPYTHON_STANDALONE_VERSION}/crates/uv-python/download-metadata.json"
+    METADATA_URL_BASE = f"https://raw.githubusercontent.com/astral-sh/uv/refs/tags/{CPYTHON_STANDALONE_VERSION}"
 else:
-    METADATA_URL = "https://raw.githubusercontent.com/astral-sh/uv/main/crates/uv-python/download-metadata.json"
+    METADATA_URL_BASE = "https://raw.githubusercontent.com/astral-sh/uv/main"
+# uv renamed crates/uv-python to crates/uv-python-managed in 0.13.x; older tags only have the old path
+METADATA_URLS = [
+    f"{METADATA_URL_BASE}/{path}"
+    for path in ("crates/uv-python-managed/download-metadata.json", "crates/uv-python/download-metadata.json")
+]
 
 CUSTOM_SERVER_BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080/cpython_build/releases/"
 TEMP_FILE = "__download-metadata.json"
@@ -27,19 +32,29 @@ MAX_WORKERS = 4
 
 print("\nPreprocessing CPython standalone binary packages:")
 print(f"  CPYTHON_STANDALONE_VERSION = {CPYTHON_STANDALONE_VERSION}")
-print(f"  METADATA_URL = {METADATA_URL}")
+for METADATA_URL in METADATA_URLS:
+    print(f"  METADATA_URL = {METADATA_URL}")
 print(f"  CUSTOM_SERVER_BASE = {CUSTOM_SERVER_BASE}")
 print(f"  DOWNLOAD_DIR = {DOWNLOAD_DIR}")
 print(f"  OUT_METADATA_FILE = {OUT_METADATA_FILE}")
 print("\n\n")
 
-# Step 1: Download metadata file using curl
-subprocess.run(["curl", "-sSL", METADATA_URL, "-o", TEMP_FILE], check=True)
-
-# Step 2: Load JSON content
-with open(TEMP_FILE, "r", encoding="utf-8") as f:
-    metadata = json.load(f)
-
+# Step 1 + 2: Download metadata file using curl and load JSON content.
+# curl -f: fail on HTTP errors instead of saving e.g. GitHub's "404: Not Found"
+# body, which json.load would only choke on later with a cryptic error.
+metadata = None
+for METADATA_URL in METADATA_URLS:
+    print(f"Fetching metadata from {METADATA_URL}")
+    if subprocess.run(["curl", "-sfSL", METADATA_URL, "-o", TEMP_FILE]).returncode != 0:
+        continue
+    try:
+        with open(TEMP_FILE, "r", encoding="utf-8") as f:
+            metadata = json.load(f)
+    except json.JSONDecodeError:
+        continue
+    break
+if metadata is None:
+    sys.exit(f"ERROR: could not fetch valid metadata JSON from any of {METADATA_URLS}")
 os.unlink(TEMP_FILE)
 
 # Step 3: Filter and organize by minor versions and arch+libc combos

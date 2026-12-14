@@ -272,8 +272,8 @@ The script's behavior can be customized by setting the following environment var
 | **`GIT_SSL_NO_VERIFY`** | A flag to disable SSL verification for Git. (e.g., `0` or `1`) | n/a |
 | **`UV_INSTALLER_GHE_BASE_URL`** | The URL from which to download `uv` using the standalone installer. e.g., `"https://github.com/astral-sh/uv/releases"` | `""` |
 | **`UV_INSTALLER_GITHUB_BASE_URL`** | The URL from which to download `uv` using the standalone installer. e.g., `"https://github.com/astral-sh/uv/releases"` | `""` |
-| **`UV_PYTHON_INSTALL_MIRROR`** | A URL to a mirror for installing Python binaries. e.g. `https://raw.githubusercontent.com/astral-sh/uv/refs/heads/main/crates/uv-python/download-metadata.json` | n/a |
-| **`UV_PYTHON_DOWNLOADS_JSON_URL`** | A URL to a JSON file containing metadata for Python binary downloads. e.g., `"https://github.com/astral-sh/uv/blob/main/crates/uv-python/download-metadata.json"` | n/a |
+| **`UV_PYTHON_INSTALL_MIRROR`** | A URL to a mirror for installing Python binaries. e.g. `https://raw.githubusercontent.com/astral-sh/uv/refs/heads/main/crates/uv-python-managed/download-metadata.json` | n/a |
+| **`UV_PYTHON_DOWNLOADS_JSON_URL`** | A URL to a JSON file containing metadata for Python binary downloads. e.g., `"https://github.com/astral-sh/uv/blob/main/crates/uv-python-managed/download-metadata.json"` | n/a |
 | **`UV_DEFAULT_INDEX`** | Equivalent to the `--default-index` command-line argument. The URL `uv` will use as the default index when searching for packages. | n/a |
 | **`UV_INDEX`** | Equivalent to the `--extra-index-url` command-line argument. A space-separated list of URLs `uv` will use as additional indexes. | n/a |
 | **`CLEARML_BOOTSTRAP_DIR`** | The base directory for the bootstrap process, where `uv` and `git` binaries will be stored if downloaded. | `/tmp/.clearml.bootstrap` |
