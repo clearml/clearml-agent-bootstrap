@@ -15,7 +15,7 @@ FAILURES=0
 rm -rf $DROPBEAR_OUT_DIR/x64 && mkdir -p $DROPBEAR_OUT_DIR/x64
 
 # dropbear binary x64
-curl -L "https://github.com/clearml/dropbear/releases/download/$DROPBEAR_VER/dropbearmulti_amd64" -o $DROPBEAR_OUT_DIR/x64/dropbearmulti
+curl -fL "https://github.com/clearml/dropbear/releases/download/$DROPBEAR_VER/dropbearmulti_amd64" -o $DROPBEAR_OUT_DIR/x64/dropbearmulti
 chmod +x $DROPBEAR_OUT_DIR/x64/dropbearmulti
 
 # sftp build - x86_64
@@ -29,7 +29,7 @@ PIDS+=($!)
 rm -rf $DROPBEAR_OUT_DIR/a64 && mkdir -p $DROPBEAR_OUT_DIR/a64
 
 # dropbear binary arm64
-curl -L "https://github.com/clearml/dropbear/releases/download/$DROPBEAR_VER/dropbearmulti_arm64" -o $DROPBEAR_OUT_DIR/a64/dropbearmulti
+curl -fL "https://github.com/clearml/dropbear/releases/download/$DROPBEAR_VER/dropbearmulti_arm64" -o $DROPBEAR_OUT_DIR/a64/dropbearmulti
 chmod +x $DROPBEAR_OUT_DIR/a64/dropbearmulti
 
 # sftp build - arm64
