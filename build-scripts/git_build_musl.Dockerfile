@@ -1,5 +1,5 @@
 ARG ALPINE_VERSION=3.22.1
-ARG GO_VERSION=1.26.10
+ARG GO_VERSION=1.26.12
 FROM alpine:${ALPINE_VERSION} AS builder
 
 # Install build dependencies
@@ -51,7 +51,7 @@ RUN cd / && git clone https://github.com/c-ares/c-ares.git && cd c-ares && cmake
 ARG GIT_VERSION=2.50.1
 
 # Download and extract Git source
-RUN wget https://mirrors.edge.kernel.org/pub/software/scm/git/git-${GIT_VERSION}.tar.gz && \
+RUN wget https://cdn.kernel.org/pub/software/scm/git/git-${GIT_VERSION}.tar.gz && \
     tar -xzf git-${GIT_VERSION}.tar.gz
 
 
@@ -91,23 +91,24 @@ RUN cp /tmp/libpcre2_so/* /usr/lib/
 # RUN cd /tmp/ && export GIT_EXEC_PATH=/tmp/git-install/usr/libexec/git-core && export GIT_TEMPLATE_DIR=/tmp/git-install/usr/share/git-core/templates && ls -laR && /tmp/git-install/usr/bin/git clone  https://github.com/google/brotli.git && ls -la ./brotli
 
 # Build git-lfs from source instead of using the prebuilt release binary:
-# upstream 3.7.0 binaries ship a vulnerable Go stdlib plus outdated
-# golang.org/x/crypto and golang.org/x/net modules. Compiling with a current
-# toolchain and bumped modules clears the known CVEs until a fixed upstream
-# release exists.
+# upstream release binaries (and go.mod) lag behind security fixes in the Go
+# stdlib, golang.org/x/{crypto,net,text} and klauspost/compress. Compiling
+# with a current toolchain and bumped modules keeps the bundled binary free of
+# known CVEs.
 FROM golang:${GO_VERSION}-alpine AS lfs-builder
 
 RUN apk add --no-cache git
 
-ARG GIT_LFS_VERSION=3.7.1
+ARG GIT_LFS_VERSION=3.8.1
 RUN git clone --depth 1 --branch v${GIT_LFS_VERSION} https://github.com/git-lfs/git-lfs.git /git-lfs
 
 WORKDIR /git-lfs
 
-ARG X_CRYPTO_VERSION=0.58.0
-ARG X_NET_VERSION=0.61.0
-ARG X_TEXT_VERSION=0.43.0
-RUN go get golang.org/x/crypto@v${X_CRYPTO_VERSION} golang.org/x/net@v${X_NET_VERSION} golang.org/x/text@v${X_TEXT_VERSION} && go mod tidy
+ARG X_CRYPTO_VERSION=0.61.0
+ARG X_NET_VERSION=0.65.0
+ARG X_TEXT_VERSION=0.45.0
+ARG KLAUSPOST_COMPRESS_VERSION=1.20.5
+RUN go get golang.org/x/crypto@v${X_CRYPTO_VERSION} golang.org/x/net@v${X_NET_VERSION} golang.org/x/text@v${X_TEXT_VERSION} github.com/klauspost/compress@v${KLAUSPOST_COMPRESS_VERSION} && go mod tidy
 
 RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -X github.com/git-lfs/git-lfs/v3/config.GitCommit=$(git rev-parse HEAD)" -o /usr/local/bin/git-lfs .
 RUN /usr/local/bin/git-lfs version
