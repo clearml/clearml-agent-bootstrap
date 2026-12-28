@@ -5,6 +5,7 @@
 #
 # Reads: bom.yaml (project root, build input)
 # Reads: bootstrap/uv/.resolved_version (written by update_uv_binaries.py)
+# Reads: $BUILD_FROM_SOURCE/clearml_agent/version.py (only when the agent is built from source)
 # Writes: bootstrap/bom.yaml (resolved output, included in wheel and images)
 
 set -euo pipefail
@@ -28,6 +29,15 @@ CPYTHON_CURRENT=$(yq -r '.CPYTHON_STANDALONE_VERSION' "$BOM_DST")
 if [ "$CPYTHON_CURRENT" = "latest" ] && [ -f "$UV_RESOLVED_FILE" ]; then
     echo "Resolved CPYTHON_STANDALONE_VERSION: $UV_RESOLVED (from UV)"
     yq -i ".CPYTHON_STANDALONE_VERSION = \"$UV_RESOLVED\"" "$BOM_DST"
+fi
+
+# Record which clearml-agent was compiled in. This goes in the resolved BOM only: the build input
+# (bom.yaml) must not pin it, the agent comes from BUILD_FROM_SOURCE (unless BUILD_VER is set).
+AGENT_VERSION_FILE="${BUILD_FROM_SOURCE:-}/clearml_agent/version.py"
+if [ -z "${BUILD_VER:-}" ] && [ -f "$AGENT_VERSION_FILE" ]; then
+    AGENT_VERSION=$(sed -nE "s/^__version__ *= *['\"]([^'\"]+)['\"].*/\1/p" "$AGENT_VERSION_FILE")
+    echo "Resolved BUNDLED_AGENT_VERSION: $AGENT_VERSION"
+    yq -i ".BUNDLED_AGENT_VERSION = \"$AGENT_VERSION\" | .BUNDLED_AGENT_VERSION style=\"double\"" "$BOM_DST"
 fi
 
 echo ""

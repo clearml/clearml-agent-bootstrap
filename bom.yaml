@@ -1,7 +1,7 @@
 # Bill of Materials - Centralized version definitions
 
 # Git stack
-GIT_VERSION: "2.55.0"
+GIT_VERSION: "2.55.1"
 GIT_LFS_VERSION: "3.8.1"
 PCRE_VERSION: "10.45"
 CURL_VERSION: "8.11.0"
