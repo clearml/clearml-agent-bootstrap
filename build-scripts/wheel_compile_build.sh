@@ -1,11 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 
-NUITKA_VERSION="${NUITKA_VERSION:-2.8.9}"
-ALPINE_VERSION="${ALPINE_VERSION:-3.22.1}"
+NUITKA_VERSION="${NUITKA_VERSION:-4.3.5}"
+ALPINE_VERSION="${ALPINE_VERSION:-3.25.1}"
 PYTHON_VERSION="${PYTHON_VERSION:-3.12}"
 FEDORA_VERSION="${FEDORA_VERSION:-26}"
-PATCHELF_VERSION="${PATCHELF_VERSION:-0.18.0}"
+PATCHELF_VERSION="${PATCHELF_VERSION:-0.19.3}"
 
 BIN_OUT_DIR="${1:-../bootstrap/bin}"
 
@@ -25,7 +25,7 @@ FAILURES=0
 
 # AMD x86_64 - musl
 (
-docker buildx build ${DOCKER_BUILDX_BUILDER:+--builder "$DOCKER_BUILDX_BUILDER"} -f wheel_compile_build_musl.Dockerfile --build-arg ALPINE_VERSION=$ALPINE_VERSION --build-arg PYTHON_VERSION=$PYTHON_VERSION --build-arg BUILD_VER="$BUILD_VER" --build-arg NUITKA_VERSION=$NUITKA_VERSION --platform linux/amd64 --progress=plain --output type=tar,dest=agent_musl_x64.tar $BUILD_FROM_SOURCE
+docker buildx build ${DOCKER_BUILDX_BUILDER:+--builder "$DOCKER_BUILDX_BUILDER"} -f wheel_compile_build_musl.Dockerfile --build-arg ALPINE_VERSION=$ALPINE_VERSION --build-arg PATCHELF_VERSION=$PATCHELF_VERSION --build-arg PYTHON_VERSION=$PYTHON_VERSION --build-arg BUILD_VER="$BUILD_VER" --build-arg NUITKA_VERSION=$NUITKA_VERSION --platform linux/amd64 --progress=plain --output type=tar,dest=agent_musl_x64.tar $BUILD_FROM_SOURCE
 rm -rf $BIN_OUT_DIR/x64/musl && mkdir -p $BIN_OUT_DIR/x64/musl && tar -xf agent_musl_x64.tar -C $BIN_OUT_DIR/x64/musl/
 ) &
 PIDS+=($!)
@@ -39,7 +39,7 @@ PIDS+=($!)
 
 # ARM AARCH64 - musl
 (
-docker buildx build ${DOCKER_BUILDX_BUILDER:+--builder "$DOCKER_BUILDX_BUILDER"} -f wheel_compile_build_musl.Dockerfile --build-arg ALPINE_VERSION=$ALPINE_VERSION --build-arg PYTHON_VERSION=$PYTHON_VERSION --build-arg BUILD_VER="$BUILD_VER" --build-arg NUITKA_VERSION=$NUITKA_VERSION --platform linux/arm64/v8 --progress=plain --output type=tar,dest=agent_musl_a64.tar $BUILD_FROM_SOURCE
+docker buildx build ${DOCKER_BUILDX_BUILDER:+--builder "$DOCKER_BUILDX_BUILDER"} -f wheel_compile_build_musl.Dockerfile --build-arg ALPINE_VERSION=$ALPINE_VERSION --build-arg PATCHELF_VERSION=$PATCHELF_VERSION --build-arg PYTHON_VERSION=$PYTHON_VERSION --build-arg BUILD_VER="$BUILD_VER" --build-arg NUITKA_VERSION=$NUITKA_VERSION --platform linux/arm64/v8 --progress=plain --output type=tar,dest=agent_musl_a64.tar $BUILD_FROM_SOURCE
 rm -rf $BIN_OUT_DIR/a64/musl && mkdir -p $BIN_OUT_DIR/a64/musl && tar -xf agent_musl_a64.tar -C $BIN_OUT_DIR/a64/musl
 ) &
 PIDS+=($!)

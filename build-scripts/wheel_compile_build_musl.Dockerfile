@@ -1,4 +1,4 @@
-ARG ALPINE_VERSION=3.22.1
+ARG ALPINE_VERSION=3.25.1
 FROM alpine:${ALPINE_VERSION} AS builder
 
 # Install build dependencies
@@ -6,10 +6,14 @@ RUN apk add --no-cache \
     bash gcc musl-dev make openssl-dev \
     perl tar wget gettext autoconf asciidoc xmlto \
     zlib-static zstd-static expat-static perl wget openssl-libs-static musl-dev git \
-    build-base linux-headers gnupg zstd-dev libgcc musl-dev libc6-compat cmake patchelf ca-certificates curl
+    build-base linux-headers gnupg zstd-dev libgcc musl-dev libc6-compat cmake ca-certificates curl
 
 ARG USE_CCACHE=false
 RUN if [ "$USE_CCACHE" = "true" ]; then apk add --no-cache ccache; fi
+
+# pinned patchelf: Nuitka rejects the 0.18.0 that Alpine ships
+ARG PATCHELF_VERSION=0.19.3
+RUN cd /root && wget "https://github.com/NixOS/patchelf/releases/download/${PATCHELF_VERSION}/patchelf-${PATCHELF_VERSION}-$(uname -m).tar.gz" && tar xzf patchelf-${PATCHELF_VERSION}-$(uname -m).tar.gz && cp ./bin/patchelf /bin/patchelf
 
 
 # ---------------------------------------------------------
@@ -26,8 +30,8 @@ RUN mkdir -p $UV_INSTALL_DIR && curl -LsSf https://astral.sh/uv/install.sh | sh 
 # ---------------------------------------------------------
 # Install Nuitka
 # ---------------------------------------------------------
-ARG NUITKA_VERSION=2.8.9
-RUN uv run python3 -m virtualenv ./venv-nuitka && . ./venv-nuitka/bin/activate && pip install --upgrade pip setuptools && pip install "nuitka==$NUITKA_VERSION"
+ARG NUITKA_VERSION=4.3.5
+RUN uv run python3 -m virtualenv ./venv-nuitka && . ./venv-nuitka/bin/activate && pip install --upgrade pip setuptools && pip install "nuitka[onefile]==$NUITKA_VERSION"
 
 RUN apk add --no-cache python3-dev
 
@@ -59,7 +63,8 @@ RUN . "./venv-build/bin/activate" && \
 
 
 # TODO: evaluate re-enabling LTO for release builds (smaller/faster binary, slower compile)
-RUN . /root/venv-nuitka/bin/activate && nuitka --python-flag=isolated,-m --report=report.xml  --disable-plugin=anti-bloat  --company-name=ClearML --product-name=clearml-agent \
+# PYTHONPATH: Nuitka imports some of the agent's packages (e.g. filelock) while compiling
+RUN . /root/venv-nuitka/bin/activate && export PYTHONPATH="$(echo /clearml-agent/venv-build/lib/python3.*/site-packages)" && nuitka --python-flag=isolated,-m --report=report.xml  --disable-plugin=anti-bloat  --company-name=ClearML --product-name=clearml-agent \
     --output-filename=clearml_agent.bin \
     --jobs="$(nproc)" --lto=no \
     --onefile --standalone --follow-imports --include-package=clearml_agent --include-package=psutil --include-package=virtualenv \
