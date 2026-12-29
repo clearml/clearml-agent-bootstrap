@@ -1,14 +1,15 @@
 # Bill of Materials - Centralized version definitions
 
 # Git stack
-GIT_VERSION: "2.55.1"
+GIT_VERSION: "2.98.0"
 GIT_LFS_VERSION: "3.8.1"
-PCRE_VERSION: "10.45"
-CURL_VERSION: "8.11.0"
+PCRE_VERSION: "10.50"
+# 8.24.0 can no longer reach Git servers that need NTLM login or have certificates without a SAN
+CURL_VERSION: "8.23.0"
 
 # SSH / SFTP
 DROPBEAR_VER: "DROPBEAR_2026.95"
-OPENSSH_SFTP_VER: "V_10_0_P2"
+OPENSSH_SFTP_VER: "V_10_7_P2"
 
 # uv package manager (astral-sh/uv release tag, or "latest")
 UV_VERSION: "latest"
@@ -16,12 +17,14 @@ UV_VERSION: "latest"
 CPYTHON_STANDALONE_VERSION: "latest"
 
 # Build toolchain
-NUITKA_VERSION: "2.8.9"
-PATCHELF_VERSION: "0.18.0"
+# 4.4 - 4.4.4 fail on Alpine ("ldd failed with exit code 127")
+NUITKA_VERSION: "4.3.5"
+PATCHELF_VERSION: "0.19.3"
+# Also the default Python of tasks that do not ask for a version: check ML package support before changing
 PYTHON_VERSION: "3.13"
 
 # Base images
-ALPINE_VERSION: "3.22.1"
+ALPINE_VERSION: "3.25.1"
 # K8s bootstrap DHI alpine-base image
 DHI_ALPINE_VERSION: "3.23"
 FEDORA_VERSION: "26"
@@ -31,4 +34,4 @@ UBUNTU_VERSION: "24.04"
 NGINX_VERSION: "1.29.7-alpine"
 
 # VSCode / code-server
-VSCODE_VERSION: "4.112.0"
+VSCODE_VERSION: "4.151.0"

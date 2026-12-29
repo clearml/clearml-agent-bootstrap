@@ -1,4 +1,4 @@
-ARG ALPINE_VERSION=3.22.1
+ARG ALPINE_VERSION=3.25.1
 ARG GO_VERSION=1.26.12
 FROM alpine:${ALPINE_VERSION} AS builder
 
@@ -14,13 +14,13 @@ RUN git clone https://github.com/google/brotli.git && cd brotli && mkdir out && 
 
 
 # # PCRE2
-ARG PCRE_VERSION=10.45
+ARG PCRE_VERSION=10.50
 RUN wget https://github.com/PCRE2Project/pcre2/releases/download/pcre2-${PCRE_VERSION}/pcre2-${PCRE_VERSION}.tar.bz2 && tar -xjf pcre2-${PCRE_VERSION}.tar.bz2
 #RUN find /usr -name 'libpcre2*' && rm /usr/lib/libpcre2-*.so* && find /usr -name 'libpcre2*'
 RUN cd pcre2-${PCRE_VERSION} && cmake -DPCRE2_BUILD_PCRE2_8=ON -DBUILD_SHARED_LIBS=OFF -DCMAKE_INSTALL_PREFIX=/usr . && make -j$(nproc) && make install
 
 # # Set CURL version to build
-ARG CURL_VERSION=8.11.0
+ARG CURL_VERSION=8.23.0
 
 RUN wget https://curl.haxx.se/download/curl-${CURL_VERSION}.tar.gz https://curl.haxx.se/download/curl-${CURL_VERSION}.tar.gz.asc
 # convert mykey.asc to a .pgp file to use in verification
@@ -34,7 +34,7 @@ RUN apk add build-base clang openssl-dev nghttp2-dev nghttp2-static libssh2-dev 
 RUN rm -f /usr/lib/pkgconfig/libpcre2-8.pc /usr/lib/pkgconfig/libpcre2-posix.pc
 RUN find / -name 'libpcre2*'
 
-RUN cd curl-${CURL_VERSION}/ && export CC=clang && LDFLAGS="-static -static-libgcc -static-libstdc++ -Wl,-Bstatic -L/usr/lib -ldl" PKG_CONFIG="pkg-config --static" ./configure --disable-shared --enable-static --disable-ldap --enable-ipv6 --enable-unix-sockets --with-ssl --with-libssh2 --with-brotli --with-zstd --disable-docs --disable-manual --without-libpsl && LDFLAGS="-static -static-libgcc -static-libstdc++ -all-static -Wl,-Bstatic" make -j$(nproc) V=1 && strip src/curl
+RUN cd curl-${CURL_VERSION}/ && export CC=clang && LDFLAGS="-static -static-libgcc -static-libstdc++ -Wl,-Bstatic -L/usr/lib -ldl" PKG_CONFIG="pkg-config --static" ./configure --disable-shared --enable-static --disable-ldap --enable-ipv6 --enable-unix-sockets --with-ssl --with-libssh2 --with-brotli --with-zstd --disable-docs --disable-manual --without-libpsl --enable-ntlm && LDFLAGS="-static -static-libgcc -static-libstdc++ -all-static -Wl,-Bstatic" make -j$(nproc) V=1 && strip src/curl
 
 
 RUN cd curl-${CURL_VERSION}/ && ls -lah src/curl && file src/curl && ldd src/curl
@@ -69,7 +69,7 @@ RUN make configure && \
                 --with-curl \
                 --with-expat \
                 --with-openssl \
-                --with-zlib --with-libpcre2=/pcre2-10.45 NO_GETTEXT=1 EXTLIBS="-static libz.a" LDFLAGS="-static -static-libstdc++ -static-libgcc -Wl,-Bstatic" LIBS="-Wl,-Bstatic -lbrotlidec -lbrotlicommon -lbrotlienc -lnghttp2 -lssh2 -lssl -lcrypto -ldl -lz -pthread -lzstd -lz" \
+                --with-zlib --with-libpcre2=/pcre2-${PCRE_VERSION} NO_GETTEXT=1 EXTLIBS="-static libz.a" LDFLAGS="-static -static-libstdc++ -static-libgcc -Wl,-Bstatic" LIBS="-Wl,-Bstatic -lbrotlidec -lbrotlicommon -lbrotlienc -lnghttp2 -lssh2 -lssl -lcrypto -ldl -lz -pthread -lzstd -lz" \
                 NO_TCLTK=Yes || cat config.log) && cat Makefile
 
 

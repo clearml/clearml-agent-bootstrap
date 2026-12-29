@@ -155,7 +155,7 @@ To build the package from source, use the provided script:
 
 ```bash
 cd build-scripts
-GIT_VERSION="2.55.1" GIT_LFS_VERSION="3.8.1" PCRE_VERSION="10.45" CURL_VERSION="8.11.0"  DROPBEAR_VER="DROPBEAR_2026.95" OPENSSH_SFTP_VER="V_10_0_P2" ./build_all.sh
+GIT_VERSION="2.98.0" GIT_LFS_VERSION="3.8.1" PCRE_VERSION="10.50" CURL_VERSION="8.23.0"  DROPBEAR_VER="DROPBEAR_2026.95" OPENSSH_SFTP_VER="V_10_7_P2" ./build_all.sh
 cd ..
 ```
 
@@ -163,7 +163,7 @@ To optionally *compile the Agent executable* as well, pass the `BUILD_FROM_SOURC
 
 ```bash
 cd build-scripts
-GIT_VERSION="2.55.1" GIT_LFS_VERSION="3.8.1" PCRE_VERSION="10.45" CURL_VERSION="8.11.0"  DROPBEAR_VER="DROPBEAR_2026.95" OPENSSH_SFTP_VER="V_10_0_P2" BUILD_FROM_SOURCE=../../clearml-agent ./build_all.sh
+GIT_VERSION="2.98.0" GIT_LFS_VERSION="3.8.1" PCRE_VERSION="10.50" CURL_VERSION="8.23.0"  DROPBEAR_VER="DROPBEAR_2026.95" OPENSSH_SFTP_VER="V_10_7_P2" BUILD_FROM_SOURCE=../../clearml-agent ./build_all.sh
 cd ..
 ```
 
@@ -195,7 +195,7 @@ Download and package only the relevant python builds for easier distribution, as
 Server packaged vscode via Nginx http static serving, build a docker image with all binaries and serving engine in a single docker for easier distribution
 
 1. build the docker image including downloading the latest binaries
-`VSCODE_VERSION`: VSCode code-server version, (default: 4.112.0)
+`VSCODE_VERSION`: VSCode code-server version, (default: 4.151.0)
 `SERVER_PORT`   : Internal (container) port number for the server (default: 80 for HTTP, 443 for HTTPS)
 `SSL_CERT_PATH` : Path to existing SSL certificate file (optional)
 `SSL_KEY_PATH`  : Path to existing SSL private key file (optional)
@@ -225,7 +225,7 @@ agent.bootstrap.uv_python_meta_file: "http://localhost:8080/cpython_build/downlo
 
 4. Set the `clearml_agent` to use the packaged VSCode binary by setting the following in your `clearml.conf` or via the clearml vault:
 ```
-environment.CLEARML_SESSION_VSCODE_SERVER_TGZ: "http://10.0.0.100:8080/vscode_build/code-server-4.112.0-linux-{platform_type}.tar.gz"
+environment.CLEARML_SESSION_VSCODE_SERVER_TGZ: "http://10.0.0.100:8080/vscode_build/code-server-4.151.0-linux-{platform_type}.tar.gz"
 environment.CLEARML_SESSION_VSCODE_PY_EXT: "http://10.0.0.100:8080/vscode_build/vscode_extensions.zip"
 ```
 
